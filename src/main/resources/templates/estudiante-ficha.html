@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Ficha del estudiante</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .datos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px 24px; }
+        .datos span { display: block; font-size: 11.5px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.6px; font-weight: 700; }
+        .datos strong { font-weight: 500; font-size: 15px; }
+        @media print { .navbar, .no-print { display: none !important; } body { background: white; } .card { box-shadow: none; border: 1px solid #ccc; } }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="container">
+    <p class="no-print"><a class="btn-link" th:href="@{/estudiantes}">← Volver a estudiantes</a></p>
+    <span class="eyebrow">Expediente único</span>
+    <h1 th:text="${estudiante.nombre}">Estudiante</h1>
+    <p class="subtitle">
+        <span th:if="${estudiante.estado == 'activo'}" class="badge badge-yes">Activo</span>
+        <span th:unless="${estudiante.estado == 'activo'}" class="badge badge-no">Inactivo</span>
+    </p>
+
+    <div th:if="${mensaje}"
+         th:class="${tipo == 'ok'} ? 'badge badge-yes' : 'alert-error'"
+         style="display:block; padding:14px; margin-bottom:16px; font-size:15px;"
+         th:text="${mensaje}"></div>
+
+    <p class="no-print">
+        <a class="btn" th:href="@{/estudiantes/{id}/editar(id=${estudiante.id})}">Editar datos</a>
+        <button class="btn" type="button" onclick="window.print()" style="margin-left:8px;">Imprimir ficha</button>
+    </p>
+
+    <div class="card">
+        <h2>Datos generales</h2>
+        <div class="datos">
+            <div><span>Identificación</span><strong th:text="${estudiante.identificacion} ?: '—'"></strong></div>
+            <div><span>Fecha de nacimiento</span><strong th:text="${estudiante.fechaNacimiento} ?: '—'"></strong></div>
+            <div><span>Sección</span><strong th:text="${estudiante.seccion} ?: '—'"></strong></div>
+            <div><span>Condición</span><strong th:text="${estudiante.condicion} ?: '—'"></strong></div>
+            <div><span>Nacionalidad</span><strong th:text="${estudiante.nacionalidad} ?: '—'"></strong></div>
+            <div><span>Género</span><strong th:text="${estudiante.genero} ?: '—'"></strong></div>
+            <div><span>Correo electrónico</span><strong th:text="${estudiante.correoElectronico} ?: '—'"></strong></div>
+            <div><span>Domicilio físico</span><strong th:text="${estudiante.domicilioFisico} ?: '—'"></strong></div>
+            <div><span>Beneficiario de comedor</span><strong th:text="${estudiante.becado} ? 'Sí' : 'No'"></strong></div>
+            <div><span>Carnet</span><strong th:text="${estudiante.codigoCarnet != null} ? 'Asignado' : 'Sin carnet'"></strong></div>
+        </div>
+    </div>
+
+    <div class="card" style="padding: 24px 24px 16px 24px;">
+        <h2>Encargados legales</h2>
+        <table>
+            <thead>
+            <tr><th>Nombre</th><th>Cédula</th><th>Teléfonos</th><th>Nacionalidad</th><th>Correo</th><th class="no-print"></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="enc : ${estudiante.encargados}">
+                <td th:text="${enc.nombre}"></td>
+                <td th:text="${enc.cedula} ?: '—'"></td>
+                <td>
+                    <span th:text="${enc.telefonoPrincipal} ?: '—'"></span>
+                    <span th:if="${enc.telefonoSecundario != null and !enc.telefonoSecundario.isEmpty()}">
+                        / <span th:text="${enc.telefonoSecundario}"></span>
+                    </span>
+                </td>
+                <td th:text="${enc.nacionalidad} ?: '—'"></td>
+                <td th:text="${enc.correoElectronico} ?: '—'"></td>
+                <td class="no-print">
+                    <form th:action="@{/estudiantes/{id}/encargados/{eid}/quitar(id=${estudiante.id},eid=${enc.id})}"
+                          method="post" style="margin:0;" onsubmit="return confirm('¿Eliminar este encargado?');">
+                        <button type="submit" style="background:none;border:none;color:var(--rust);cursor:pointer;font-size:13.5px;font-weight:600;padding:0;">Quitar</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(estudiante.encargados)}"><td colspan="6" class="empty">Sin encargados registrados.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card no-print">
+        <h2>Agregar encargado</h2>
+        <form th:action="@{/estudiantes/{id}/encargados(id=${estudiante.id})}" method="post"
+              style="display:grid; grid-template-columns: 1fr 1fr; gap: 0 16px;">
+            <div><label style="margin-top:0;">Nombre</label><input type="text" name="nombre" required></div>
+            <div><label style="margin-top:0;">Cédula</label><input type="text" name="cedula"></div>
+            <div><label>Teléfono principal</label><input type="text" name="telefonoPrincipal"></div>
+            <div><label>Teléfono secundario</label><input type="text" name="telefonoSecundario"></div>
+            <div><label>Nacionalidad</label><input type="text" name="nacionalidad"></div>
+            <div><label>Correo electrónico</label><input type="email" name="correoElectronico"></div>
+            <div style="grid-column: 1 / -1;"><button type="submit" class="btn" style="margin-top:20px;">Agregar encargado</button></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

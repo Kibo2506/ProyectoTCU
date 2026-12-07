@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar usuario</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="container narrow">
+    <p><a class="btn-link" th:href="@{/admin/usuarios}">← Volver a usuarios</a></p>
+    <span class="eyebrow">Administración del sistema</span>
+    <h1>Editar usuario</h1>
+    <p class="subtitle">Usuario: <strong th:text="${usuario.usuario}"></strong></p>
+
+    <div th:if="${mensaje}"
+         th:class="${tipo == 'ok'} ? 'badge badge-yes' : 'alert-error'"
+         style="display:block; padding:14px; margin-bottom:16px; font-size:15px;"
+         th:text="${mensaje}"></div>
+
+    <div class="card">
+        <form th:action="@{/admin/usuarios/{id}/actualizar(id=${usuario.id})}" method="post">
+            <label>Nombre completo</label>
+            <input type="text" name="nombre" th:value="${usuario.nombre}" required>
+
+            <label>Rol</label>
+            <select name="rolId">
+                <option th:each="r : ${roles}" th:value="${r.id}" th:text="${r.nombre}"
+                        th:selected="${usuario.rol != null and usuario.rol.id == r.id}"></option>
+            </select>
+
+            <label>Nueva contraseña (deje vacío para no cambiarla)</label>
+            <input type="password" name="nuevaPassword" autocomplete="new-password" minlength="8">
+
+            <button type="submit" class="btn" style="margin-top:24px;">Guardar cambios</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

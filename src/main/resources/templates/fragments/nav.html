@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<div th:fragment="nav" class="navbar">
+    <div class="brand-group">
+        <div class="seal">CRHV</div>
+        <div class="brand">
+            <strong>Colegio Rodrigo Hernández Vargas</strong>
+            <small>Sistema de Gestión Administrativa</small>
+        </div>
+    </div>
+    <nav style="display:flex; align-items:center; gap:4px;">
+        <a th:href="@{/estudiantes}">Estudiantes</a>
+        <a sec:authorize="hasAnyRole('ADMINISTRATIVO','DIRECCION','SUBDIRECCION')" th:href="@{/carnets}">Carnets</a>
+        <a sec:authorize="hasAnyRole('ADMINISTRATIVO','COMEDOR')" th:href="@{/comedor/escaner}">Escáner</a>
+        <a sec:authorize="hasAnyRole('ADMINISTRATIVO','COMEDOR','DIRECCION','SUBDIRECCION')" th:href="@{/comedor/reportes}">Reportes</a>
+        <a sec:authorize="hasAnyRole('DIRECCION','SUBDIRECCION')" th:href="@{/admin/usuarios}">Usuarios</a>
+        <a sec:authorize="hasAnyRole('DIRECCION','SUBDIRECCION')" th:href="@{/admin/asignaciones}">Docentes</a>
+        <span style="color:#EAF0EC; font-size:13px; margin-left:12px;" sec:authentication="name"></span>
+        <form th:action="@{/logout}" method="post" style="margin:0;">
+            <button type="submit" style="background:none;border:none;color:#EAF0EC;cursor:pointer;font-size:13.5px;font-weight:600;padding:0 18px;">Salir</button>
+        </form>
+    </nav>
+</div>
+</body>
+</html>

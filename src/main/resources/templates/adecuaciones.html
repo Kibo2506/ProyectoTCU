@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Adecuaciones</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="container">
+    <p><a class="btn-link" th:href="@{/estudiantes}">← Volver a estudiantes</a></p>
+    <span class="eyebrow">Necesidades educativas especiales</span>
+    <h1>Adecuaciones del estudiante</h1>
+    <p class="subtitle">Registro y seguimiento de apoyos brindados</p>
+    <p sec:authorize="hasRole('DOCENTE_APOYO')">
+        <a class="btn" th:href="@{/estudiantes/{id}/adecuaciones/nueva(id=${estudianteId})}">+ Nueva adecuación</a>
+    </p>
+    <p><a class="btn-link" th:href="@{/estudiantes/{id}/adecuaciones/reporte(id=${estudianteId})}">📄 Ver reporte detallado</a></p>
+
+    <div class="card">
+        <table>
+            <thead><tr><th>Tipo</th><th>Descripción</th><th>Área</th><th>Estado</th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${adecuaciones}">
+                <td th:text="${a.tipo}"></td>
+                <td th:text="${a.descripcion}"></td>
+                <td th:text="${a.area}"></td>
+                <td th:text="${a.estado}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(adecuaciones)}"><td colspan="4" class="empty">Sin adecuaciones registradas.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

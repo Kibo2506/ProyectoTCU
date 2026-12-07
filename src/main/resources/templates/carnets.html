@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Asignar carnets</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="container">
+    <span class="eyebrow">Carnets de estudiantes</span>
+    <h1>Asignar carnets</h1>
+    <p class="subtitle">Busque un estudiante o asigne en secuencia a quienes aún no tienen carnet</p>
+
+    <div th:if="${mensaje}"
+         th:class="${tipo == 'ok'} ? 'badge badge-yes' : 'alert-error'"
+         style="display:block; padding:14px; margin-bottom:16px; font-size:15px;"
+         th:text="${mensaje}"></div>
+
+    <div class="card">
+        <form th:action="@{/carnets}" method="get" style="display:flex; gap:12px; align-items:flex-end;">
+            <div style="flex:1;">
+                <label style="margin-top:0;">Buscar por nombre o identificación</label>
+                <input type="text" name="q" th:value="${q}">
+            </div>
+            <button type="submit" class="btn">Buscar</button>
+            <a class="btn" th:href="@{/carnets/siguiente}">Asignar en secuencia</a>
+        </form>
+    </div>
+
+    <div class="card" style="padding: 8px 16px 16px 16px;">
+        <table>
+            <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Identificación</th>
+                <th>Sección</th>
+                <th>Carnet</th>
+                <th>Acción</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="e : ${estudiantes}">
+                <td th:text="${e.nombre}"></td>
+                <td th:text="${e.identificacion}"></td>
+                <td th:text="${e.seccion}"></td>
+                <td>
+                    <span th:if="${e.codigoCarnet != null}" class="badge badge-yes">Asignado</span>
+                    <span th:unless="${e.codigoCarnet != null}" class="badge badge-no">Sin carnet</span>
+                </td>
+                <td>
+                    <a class="btn-link" th:href="@{/carnets/{id}/asignar(id=${e.id})}"
+                       th:text="${e.codigoCarnet != null} ? 'Reasignar' : 'Asignar'">Asignar</a>
+                    <form th:if="${e.codigoCarnet != null}" th:action="@{/carnets/{id}/quitar(id=${e.id})}"
+                          method="post"
+                          style="display:inline; margin-left:10px;"
+                          onsubmit="return confirm('¿Quitar el carnet de este estudiante?');">
+                        <button type="submit"
+                                style="background:none;border:none;color:var(--rust);cursor:pointer;font-size:13.5px;font-weight:600;padding:0;">
+                            Quitar
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(estudiantes)}">
+                <td colspan="5" class="empty">No se encontraron estudiantes activos.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

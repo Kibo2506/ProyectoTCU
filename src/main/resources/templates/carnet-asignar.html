@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Asignar carnet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="container narrow">
+    <p><a class="btn-link" th:href="@{/carnets}">← Volver a la lista</a></p>
+    <span class="eyebrow" th:text="${secuencial} ? 'Asignación en secuencia' : 'Asignar carnet'">Asignar carnet</span>
+    <h1 th:text="${estudiante.nombre}">Estudiante</h1>
+    <p class="subtitle">
+        Identificación: <span th:text="${estudiante.identificacion}"></span>
+        · Sección: <span th:text="${estudiante.seccion}"></span>
+    </p>
+
+    <div th:if="${mensaje}"
+         th:class="${tipo == 'ok'} ? 'badge badge-yes' : 'alert-error'"
+         style="display:block; padding:14px; margin-bottom:16px; font-size:15px;"
+         th:text="${mensaje}"></div>
+
+    <div class="card">
+        <p th:if="${estudiante.codigoCarnet != null}" style="margin-top:0; font-size:13.5px; color:var(--ink-soft);">
+            Este estudiante ya tiene un carnet. Si acerca otro, lo reemplazará.
+        </p>
+        <form th:action="@{/carnets/{id}/asignar(id=${estudiante.id})}" method="post">
+            <input type="hidden" name="secuencial" th:value="${secuencial}">
+            <label>Acerque el carnet al lector</label>
+            <input type="text" name="codigo" id="codigo" autofocus autocomplete="off" required>
+        </form>
+        <p th:if="${secuencial}" style="margin-bottom:0;">
+            <a class="btn-link" th:href="@{/carnets/siguiente(despues=${estudiante.id})}">Omitir este estudiante →</a>
+        </p>
+    </div>
+</div>
+
+<script>
+    const campo = document.getElementById('codigo');
+    campo.focus();
+    document.addEventListener('click', () => campo.focus());
+</script>
+</body>
+</html>

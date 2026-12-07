@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Asignar docentes</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="container">
+    <span class="eyebrow">Administración del sistema</span>
+    <h1>Asignar docentes a estudiantes</h1>
+    <p class="subtitle">Solo los docentes asignados pueden ver y editar las adecuaciones de un estudiante</p>
+
+    <div th:if="${mensaje}"
+         th:class="${tipo == 'ok'} ? 'badge badge-yes' : 'alert-error'"
+         style="display:block; padding:14px; margin-bottom:16px; font-size:15px;"
+         th:text="${mensaje}"></div>
+
+    <div class="card">
+        <p th:if="${#lists.isEmpty(docentes)}" class="empty" style="margin-top:0;">
+            No hay usuarios activos con rol docente_apoyo. Créelos primero en Usuarios.
+        </p>
+        <form th:unless="${#lists.isEmpty(docentes)}" th:action="@{/admin/asignaciones/asignar}" method="post"
+              style="display:grid; grid-template-columns: 1fr 1fr auto; gap: 0 16px; align-items:end;">
+            <div>
+                <label style="margin-top:0;">Docente</label>
+                <select name="profesorId">
+                    <option th:each="d : ${docentes}" th:value="${d.id}" th:text="${d.nombre}"></option>
+                </select>
+            </div>
+            <div>
+                <label style="margin-top:0;">Estudiante</label>
+                <select name="estudianteId">
+                    <option th:each="e : ${estudiantes}" th:value="${e.id}"
+                            th:text="${e.nombre + ' — ' + e.identificacion}"></option>
+                </select>
+            </div>
+            <button type="submit" class="btn">Asignar</button>
+        </form>
+    </div>
+
+    <div class="card" style="padding: 8px 16px 16px 16px;">
+        <table>
+            <thead><tr><th>Docente</th><th>Estudiante</th><th>Acción</th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${asignaciones}">
+                <td th:text="${a.profesor.nombre}"></td>
+                <td th:text="${a.estudiante.nombre}"></td>
+                <td>
+                    <form th:action="@{/admin/asignaciones/{id}/quitar(id=${a.id})}" method="post" style="margin:0;"
+                          onsubmit="return confirm('¿Quitar esta asignación?');">
+                        <button type="submit" style="background:none;border:none;color:var(--rust);cursor:pointer;font-size:13.5px;font-weight:600;padding:0;">Quitar</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(asignaciones)}"><td colspan="3" class="empty">Sin asignaciones todavía.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

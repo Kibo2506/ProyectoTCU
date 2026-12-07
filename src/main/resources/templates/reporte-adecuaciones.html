@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte de adecuaciones</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        @media print {
+            .navbar, .no-print { display: none !important; }
+            body { background: white; }
+            .card { box-shadow: none; border: 1px solid #ccc; }
+        }
+        .ficha-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px solid var(--gold);
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+        }
+        .ficha-header div span { display: block; font-size: 13px; color: var(--ink-soft); }
+        .ficha-header div strong { font-family: 'Fraunces', serif; font-size: 17px; color: var(--forest-dark); }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="container">
+    <p class="no-print"><a class="btn-link" th:href="@{/estudiantes/{id}/adecuaciones(id=${estudiante.id})}">← Volver a adecuaciones</a></p>
+    <span class="eyebrow">Reporte detallado</span>
+    <h1>Historial de adecuaciones</h1>
+    <p class="subtitle">Documento generado para respaldo institucional</p>
+    <p class="no-print"><button class="btn" onclick="window.print()">🖨 Imprimir / Guardar como PDF</button></p>
+
+    <div class="card">
+        <div class="ficha-header">
+            <div>
+                <span>Estudiante</span>
+                <strong th:text="${estudiante.nombre}"></strong>
+            </div>
+            <div>
+                <span>Identificación</span>
+                <strong th:text="${estudiante.identificacion}"></strong>
+            </div>
+            <div>
+                <span>Sección</span>
+                <strong th:text="${estudiante.seccion}"></strong>
+            </div>
+        </div>
+
+        <div th:each="a : ${adecuaciones}" style="margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--line);">
+            <h2 th:text="${a.tipo}"></h2>
+            <p><strong>Descripción:</strong> <span th:text="${a.descripcion}"></span></p>
+            <p><strong>Área/asignatura:</strong> <span th:text="${a.area}"></span></p>
+            <p><strong>Docente responsable:</strong> <span th:text="${a.docenteResponsable != null ? a.docenteResponsable.nombre : 'No asignado'}"></span></p>
+            <p><strong>Fecha de inicio:</strong> <span th:text="${a.fechaInicio}"></span></p>
+            <p><strong>Fecha de revisión:</strong> <span th:text="${a.fechaRevision}"></span></p>
+            <p><strong>Estado:</strong>
+                <span th:if="${a.estado == 'activa'}" class="badge badge-yes" th:text="${a.estado}"></span>
+                <span th:unless="${a.estado == 'activa'}" class="badge badge-no" th:text="${a.estado}"></span>
+            </p>
+        </div>
+
+        <p th:if="${#lists.isEmpty(adecuaciones)}" class="empty">Sin adecuaciones registradas para este estudiante.</p>
+    </div>
+</div>
+</body>
+</html>

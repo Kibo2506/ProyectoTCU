@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Estudiantes - Colegio Rodrigo Hernández Vargas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="container">
+    <span class="eyebrow">Expediente institucional</span>
+    <h1>Estudiantes</h1>
+    <p class="subtitle">Expediente único de estudiantes del colegio</p>
+
+    <div th:if="${mensaje}"
+         th:class="${tipo == 'ok'} ? 'badge badge-yes' : 'alert-error'"
+         style="display:block; padding:14px; margin-bottom:16px; font-size:15px;"
+         th:text="${mensaje}"></div>
+
+    <div style="display:flex; gap:16px; align-items:flex-end; margin-bottom:20px; flex-wrap:wrap;">
+        <form th:action="@{/estudiantes}" method="get" style="display:flex; gap:10px; align-items:flex-end; flex:1; min-width:280px;">
+            <div style="flex:1;">
+                <label style="margin-top:0;">Buscar por nombre, identificación o sección</label>
+                <input type="text" name="q" th:value="${q}">
+            </div>
+            <button type="submit" class="btn">Buscar</button>
+            <a th:if="${q != null and !q.isEmpty()}" class="btn-link" th:href="@{/estudiantes}" style="padding-bottom:12px;">Limpiar</a>
+        </form>
+        <span sec:authorize="hasAnyRole('ADMINISTRATIVO','DIRECCION','SUBDIRECCION')">
+            <a class="btn" th:href="@{/estudiantes/nuevo}">+ Registrar nuevo estudiante</a>
+        </span>
+    </div>
+
+    <div class="card" style="padding: 0; overflow: hidden; border-left: none; border-top: 4px solid var(--gold);">
+        <div class="tabs" style="padding: 16px 16px 0 16px;">
+            <button class="tab-btn active" onclick="mostrarTab('activos')"
+                    th:text="'Activos (' + ${#lists.size(activos)} + ')'">Activos</button>
+            <button class="tab-btn" onclick="mostrarTab('inactivos')"
+                    th:text="'Inactivos (' + ${#lists.size(inactivos)} + ')'">Inactivos</button>
+        </div>
+
+        <div id="activos" class="tab-content active" style="padding: 0 16px 16px 16px;">
+            <table>
+                <thead>
+                <tr>
+                    <th>Nombre</th><th>Identificación</th><th>Sección</th><th>Becado</th>
+                    <th sec:authorize="hasAnyRole('DOCENTE_APOYO','DIRECCION','SUBDIRECCION')">Adecuaciones</th>
+                    <th sec:authorize="hasAnyRole('ADMINISTRATIVO','COMEDOR','DIRECCION','SUBDIRECCION')">Comedor</th>
+                    <th sec:authorize="hasAnyRole('ADMINISTRATIVO','DIRECCION','SUBDIRECCION')">Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="e : ${activos}">
+                    <td th:text="${e.nombre}"></td>
+                    <td th:text="${e.identificacion}"></td>
+                    <td th:text="${e.seccion}"></td>
+                    <td>
+                        <span th:if="${e.becado}" class="badge badge-yes">Sí</span>
+                        <span th:unless="${e.becado}" class="badge badge-no">No</span>
+                    </td>
+                    <td sec:authorize="hasAnyRole('DOCENTE_APOYO','DIRECCION','SUBDIRECCION')">
+                        <a class="btn-link" th:href="@{/estudiantes/{id}/adecuaciones(id=${e.id})}">Ver</a>
+                    </td>
+                    <td sec:authorize="hasAnyRole('ADMINISTRATIVO','COMEDOR','DIRECCION','SUBDIRECCION')">
+                        <a class="btn-link" th:href="@{/estudiantes/{id}/comedor(id=${e.id})}">Ver</a>
+                    </td>
+                    <td sec:authorize="hasAnyRole('ADMINISTRATIVO','DIRECCION','SUBDIRECCION')">
+                        <a class="btn-link" th:href="@{/estudiantes/{id}(id=${e.id})}">Ficha</a>
+                        <a class="btn-link" style="margin-left:10px;" th:href="@{/estudiantes/{id}/editar(id=${e.id})}">Editar</a>
+                        <form th:action="@{/estudiantes/{id}/estado(id=${e.id})}" method="post" style="display:inline; margin-left:10px;">
+                            <input type="hidden" name="estado" value="inactivo">
+                            <button type="submit" style="background:none;border:none;color:var(--rust);cursor:pointer;font-size:13.5px;font-weight:600;padding:0;">Dar de baja</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(activos)}"><td colspan="7" class="empty">No hay estudiantes activos.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div id="inactivos" class="tab-content" style="padding: 0 16px 16px 16px;">
+            <table>
+                <thead>
+                <tr>
+                    <th>Nombre</th><th>Identificación</th><th>Sección</th><th>Becado</th>
+                    <th sec:authorize="hasAnyRole('DOCENTE_APOYO','DIRECCION','SUBDIRECCION')">Adecuaciones</th>
+                    <th sec:authorize="hasAnyRole('ADMINISTRATIVO','COMEDOR','DIRECCION','SUBDIRECCION')">Comedor</th>
+                    <th sec:authorize="hasAnyRole('ADMINISTRATIVO','DIRECCION','SUBDIRECCION')">Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="e : ${inactivos}">
+                    <td th:text="${e.nombre}"></td>
+                    <td th:text="${e.identificacion}"></td>
+                    <td th:text="${e.seccion}"></td>
+                    <td>
+                        <span th:if="${e.becado}" class="badge badge-yes">Sí</span>
+                        <span th:unless="${e.becado}" class="badge badge-no">No</span>
+                    </td>
+                    <td sec:authorize="hasAnyRole('DOCENTE_APOYO','DIRECCION','SUBDIRECCION')">
+                        <a class="btn-link" th:href="@{/estudiantes/{id}/adecuaciones(id=${e.id})}">Ver</a>
+                    </td>
+                    <td sec:authorize="hasAnyRole('ADMINISTRATIVO','COMEDOR','DIRECCION','SUBDIRECCION')">
+                        <a class="btn-link" th:href="@{/estudiantes/{id}/comedor(id=${e.id})}">Ver</a>
+                    </td>
+                    <td sec:authorize="hasAnyRole('ADMINISTRATIVO','DIRECCION','SUBDIRECCION')">
+                        <a class="btn-link" th:href="@{/estudiantes/{id}(id=${e.id})}">Ficha</a>
+                        <a class="btn-link" style="margin-left:10px;" th:href="@{/estudiantes/{id}/editar(id=${e.id})}">Editar</a>
+                        <form th:action="@{/estudiantes/{id}/estado(id=${e.id})}" method="post" style="display:inline; margin-left:10px;">
+                            <input type="hidden" name="estado" value="activo">
+                            <button type="submit" style="background:none;border:none;color:var(--success);cursor:pointer;font-size:13.5px;font-weight:600;padding:0;">Reactivar</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(inactivos)}"><td colspan="7" class="empty">No hay estudiantes inactivos.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    function mostrarTab(id) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        event.target.classList.add('active');
+    }
+</script>
+</body>
+</html>

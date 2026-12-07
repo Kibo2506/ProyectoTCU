@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nueva adecuación</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="container narrow">
+    <span class="eyebrow">Nuevo registro</span>
+    <h1>Nueva adecuación</h1>
+    <div class="card">
+        <form th:action="@{/estudiantes/{id}/adecuaciones/guardar(id=${estudianteId})}" method="post">
+            <label>Tipo</label>
+            <select name="tipo">
+                <option value="curricular">Curricular</option>
+                <option value="acceso">De acceso</option>
+                <option value="no_significativa">No significativa</option>
+                <option value="significativa">Significativa</option>
+            </select>
+            <label>Descripción</label>
+            <input type="text" name="descripcion" required>
+            <label>Área/asignatura</label>
+            <input type="text" name="area">
+            <label>Fecha de revisión</label>
+            <input type="date" name="fechaRevision">
+            <button type="submit" class="btn" style="margin-top:26px;">Guardar</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nuevo estudiante</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="container narrow">
+    <span class="eyebrow">Nuevo registro</span>
+    <h1>Registrar estudiante</h1>
+    <div th:if="${mensaje}" class="alert-error" style="margin-bottom:16px;" th:text="${mensaje}"></div>
+    <p class="subtitle">Complete los datos del expediente único</p>
+
+    <div class="card">
+        <form th:action="@{/estudiantes/guardar}" method="post">
+            <label>Nombre completo</label>
+            <input type="text" name="nombre" required>
+
+            <label>Identificación</label>
+            <input type="text" name="identificacion" required>
+
+            <label>Fecha de nacimiento</label>
+            <input type="date" name="fechaNacimiento">
+
+            <label>Sección</label>
+            <input type="text" name="seccion">
+
+            <label>Domicilio físico</label>
+            <input type="text" name="domicilioFisico">
+
+            <label>Condición</label>
+            <select name="condicion">
+                <option value="regular">Regular</option>
+                <option value="condicionado">Condicionado</option>
+                <option value="repitente">Repitente</option>
+            </select>
+
+            <label>Nacionalidad</label>
+            <input type="text" name="nacionalidad">
+
+            <label>Género</label>
+            <select name="genero">
+                <option value="femenino">Femenino</option>
+                <option value="masculino">Masculino</option>
+                <option value="otro">Otro</option>
+            </select>
+
+            <label>Correo electrónico</label>
+            <input type="email" name="correoElectronico">
+
+            <label style="display:flex; align-items:center; gap:8px; font-weight:400;">
+                <input type="checkbox" name="becado" value="true" style="width:auto; margin:0;"> Es becado
+            </label>
+
+            <fieldset>
+                <legend>Encargado legal</legend>
+                <label>Nombre</label>
+                <input type="text" name="encargadoNombre">
+
+                <label>Cédula</label>
+                <input type="text" name="encargadoCedula">
+
+                <label>Teléfono</label>
+                <input type="text" name="encargadoTelefono">
+
+                <label>Nacionalidad</label>
+                <input type="text" name="encargadoNacionalidad">
+
+                <label>Correo electrónico</label>
+                <input type="email" name="encargadoCorreo">
+            </fieldset>
+
+            <button type="submit" class="btn" style="margin-top:26px;">Guardar estudiante</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Entrada al comedor</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .resultado {
+            border-radius: 14px;
+            padding: 56px 24px;
+            text-align: center;
+            font-family: 'Fraunces', serif;
+            font-size: 30px;
+            font-weight: 700;
+            transition: background 0.15s;
+        }
+        .resultado.espera { background: #fff; color: var(--ink-soft); border: 2px dashed var(--line); font-size: 20px; font-weight: 500; }
+        .resultado.ok { background: var(--success-soft); color: var(--success); border: 2px solid var(--success); }
+        .resultado.aviso { background: var(--gold-soft); color: #7A5A12; border: 2px solid var(--gold); }
+        .resultado.error { background: var(--rust-soft); color: #7A2E1D; border: 2px solid var(--rust); }
+        .contador { text-align: center; margin-top: 18px; color: var(--ink-soft); font-size: 15px; }
+        .contador strong { color: var(--forest-dark); font-size: 22px; font-family: 'Fraunces', serif; }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="container narrow">
+    <span class="eyebrow">Comedor institucional</span>
+    <h1>Entrada al comedor</h1>
+    <p class="subtitle">Cada estudiante acerca su carnet al lector; la asistencia se registra sola</p>
+
+    <div id="resultado" class="resultado espera">
+        <span id="resultado-texto">Acerque el carnet al lector</span>
+    </div>
+
+    <p class="contador">Asistencias de hoy: <strong id="total" th:text="${totalHoy}">0</strong></p>
+
+    <div class="card" style="margin-top:24px;">
+        <form id="form-escaner" autocomplete="off">
+            <label style="margin-top:0;">Código leído</label>
+            <input type="text" id="codigo" autofocus autocomplete="off">
+        </form>
+    </div>
+</div>
+
+<script>
+    const campo = document.getElementById('codigo');
+    const panel = document.getElementById('resultado');
+    const texto = document.getElementById('resultado-texto');
+    const total = document.getElementById('total');
+    let temporizador;
+    let audio;
+
+    function sonar(tipo) {
+        try {
+            audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+            const tonos = tipo === 'ok' ? [880] : (tipo === 'aviso' ? [660, 660] : [300, 220]);
+            tonos.forEach((f, i) => {
+                const o = audio.createOscillator();
+                const g = audio.createGain();
+                o.frequency.value = f;
+                g.gain.value = 0.15;
+                o.connect(g);
+                g.connect(audio.destination);
+                const t = audio.currentTime + i * 0.2;
+                o.start(t);
+                o.stop(t + 0.15);
+            });
+        } catch (e) { /* sin sonido */ }
+    }
+
+    function mostrar(r) {
+        clearTimeout(temporizador);
+        panel.className = 'resultado ' + r.tipo;
+        texto.textContent = r.mensaje;
+        if (r.totalHoy !== null && r.totalHoy !== undefined) total.textContent = r.totalHoy;
+        sonar(r.tipo);
+        temporizador = setTimeout(() => {
+            panel.className = 'resultado espera';
+            texto.textContent = 'Acerque el carnet al lector';
+        }, 3500);
+    }
+
+    document.getElementById('form-escaner').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const codigo = campo.value.trim();
+        campo.value = '';
+        if (!codigo) return;
+        try {
+            const resp = await fetch('/comedor/escaner/registrar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ codigo })
+            });
+            if (!resp.ok || resp.redirected) throw new Error('sesion');
+            mostrar(await resp.json());
+        } catch (err) {
+            mostrar({ tipo: 'error', mensaje: 'Sesión vencida o sin conexión. Recargue la página.', totalHoy: null });
+        }
+        campo.focus();
+    });
+
+    campo.focus();
+    document.addEventListener('click', () => campo.focus());
+</script>
+</body>
+</html>

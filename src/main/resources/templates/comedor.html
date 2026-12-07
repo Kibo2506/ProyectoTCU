@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Comedor</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="container">
+    <p><a class="btn-link" th:href="@{/estudiantes}">← Volver a estudiantes</a></p>
+    <span class="eyebrow">Comedor institucional</span>
+    <h1>Asistencia al comedor</h1>
+    <p class="subtitle" th:text="${estudiante.nombre}">Estudiante</p>
+
+    <div class="card">
+        <form th:action="@{/estudiantes/{id}/comedor(id=${estudianteId})}" method="get"
+              style="display:flex; gap:16px; align-items:flex-end; flex-wrap:wrap;">
+            <div><label style="margin-top:0;">Desde</label><input type="date" name="desde" th:value="${desde}"></div>
+            <div><label style="margin-top:0;">Hasta</label><input type="date" name="hasta" th:value="${hasta}"></div>
+            <button type="submit" class="btn">Filtrar</button>
+            <a class="btn-link" style="padding-bottom:12px;" th:href="@{/estudiantes/{id}/comedor(id=${estudianteId})}">Ver todo</a>
+        </form>
+    </div>
+
+    <div class="card" style="padding: 8px 16px 16px 16px;">
+        <table>
+            <thead><tr><th>Fecha</th><th>Asistió</th><th>Justificación</th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${asistencias}">
+                <td th:text="${a.fecha}"></td>
+                <td>
+                    <span th:if="${a.asistio}" class="badge badge-yes">Sí</span>
+                    <span th:unless="${a.asistio}" class="badge badge-no">No</span>
+                </td>
+                <td th:text="${a.justificacion}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(asistencias)}"><td colspan="3" class="empty">Sin registros de asistencia.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card" style="max-width:400px;" sec:authorize="hasAnyRole('ADMINISTRATIVO','COMEDOR')">
+        <h2>Registrar asistencia de hoy</h2>
+        <form th:action="@{/estudiantes/{id}/comedor/registrar(id=${estudianteId})}" method="post">
+            <label>¿Asistió?</label>
+            <select name="asistio">
+                <option value="true">Sí</option>
+                <option value="false">No</option>
+            </select>
+            <label>Justificación (si no asistió)</label>
+            <input type="text" name="justificacion">
+            <button type="submit" class="btn" style="margin-top:18px;">Registrar</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

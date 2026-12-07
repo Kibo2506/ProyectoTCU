@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Reportes del comedor</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+        .stat { background: #fff; border-radius: 12px; padding: 18px 20px; box-shadow: 0 1px 3px rgba(38,37,31,0.06); border-top: 3px solid var(--gold); }
+        .stat span { display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 700; color: var(--ink-soft); }
+        .stat strong { font-family: 'Fraunces', serif; font-size: 30px; color: var(--forest-dark); }
+        .stat.alerta { border-top-color: var(--rust); }
+        .stat.alerta strong { color: var(--rust); }
+        @media print { .navbar, .no-print { display: none !important; } body { background: white; } .card, .stat { box-shadow: none; border: 1px solid #ccc; } }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="container">
+    <span class="eyebrow">Comedor institucional</span>
+    <h1>Reporte de asistencia</h1>
+    <p class="subtitle">
+        Período del <strong th:text="${desde}"></strong> al <strong th:text="${hasta}"></strong>
+    </p>
+
+    <div class="card no-print">
+        <form th:action="@{/comedor/reportes}" method="get" style="display:flex; gap:16px; align-items:flex-end; flex-wrap:wrap;">
+            <div><label style="margin-top:0;">Desde</label><input type="date" name="desde" th:value="${desde}"></div>
+            <div><label style="margin-top:0;">Hasta</label><input type="date" name="hasta" th:value="${hasta}"></div>
+            <div><label style="margin-top:0;">Alertar desde (ausencias sin justificar)</label><input type="number" name="umbral" min="0" th:value="${umbral}"></div>
+            <button type="submit" class="btn">Ver reporte</button>
+        </form>
+        <p style="margin:18px 0 0 0;">
+            <button type="button" class="btn" onclick="window.print()">Imprimir / Guardar como PDF</button>
+            <a class="btn" style="margin-left:8px;" th:href="@{/comedor/reportes/csv(desde=${desde},hasta=${hasta},umbral=${umbral})}">Descargar para Excel (CSV)</a>
+        </p>
+    </div>
+
+    <div class="stats">
+        <div class="stat"><span>Días de servicio</span><strong th:text="${resumen.diasServicio()}">0</strong></div>
+        <div class="stat"><span>Asistencias registradas</span><strong th:text="${resumen.totalAsistencias()}">0</strong></div>
+        <div class="stat alerta"><span>Estudiantes en alerta</span><strong th:text="${resumen.alertas()}">0</strong></div>
+    </div>
+
+    <div class="card" style="padding: 8px 16px 16px 16px;">
+        <table>
+            <thead>
+            <tr>
+                <th>Nombre</th><th>Identificación</th><th>Sección</th>
+                <th>Asistió</th><th>Justificadas</th><th>Sin justificar</th><th>Estado</th><th class="no-print"></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="f : ${resumen.filas()}">
+                <td th:text="${f.nombre()}"></td>
+                <td th:text="${f.identificacion()}"></td>
+                <td th:text="${f.seccion()}"></td>
+                <td th:text="${f.asistidos()}"></td>
+                <td th:text="${f.justificadas()}"></td>
+                <td th:text="${f.sinJustificar()}"></td>
+                <td>
+                    <span th:if="${f.alerta()}" class="badge" style="background:var(--rust-soft); color:var(--rust);">Alerta</span>
+                    <span th:unless="${f.alerta()}" class="badge badge-yes">Al día</span>
+                </td>
+                <td class="no-print">
+                    <a class="btn-link" th:href="@{/estudiantes/{id}/comedor(id=${f.id()},desde=${desde},hasta=${hasta})}">Detalle</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(resumen.filas())}"><td colspan="8" class="empty">No hay estudiantes becados activos.</td></tr>
+            </tbody>
+        </table>
+        <p style="font-size:12.5px; color:var(--ink-soft); margin:14px 0 0 0;">
+            Un <strong>día de servicio</strong> es un día en que se registró al menos una asistencia. Un estudiante
+            cuenta como ausente sin justificar si ese día no asistió y no tiene una justificación registrada.
+        </p>
+    </div>
+</div>
+</body>
+</html>

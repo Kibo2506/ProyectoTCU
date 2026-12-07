@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar estudiante</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<div class="container narrow">
+    <span class="eyebrow">Editar registro</span>
+    <h1>Editar estudiante</h1>
+    <div th:if="${mensaje}" class="alert-error" style="margin-bottom:16px;" th:text="${mensaje}"></div>
+
+    <div class="card">
+        <form th:action="@{/estudiantes/{id}/actualizar(id=${estudiante.id})}" method="post">
+            <label>Nombre completo</label>
+            <input type="text" name="nombre" th:value="${estudiante.nombre}" required>
+
+            <label>Identificación</label>
+            <input type="text" name="identificacion" th:value="${estudiante.identificacion}" required>
+
+            <label>Fecha de nacimiento</label>
+            <input type="date" name="fechaNacimiento" th:value="${estudiante.fechaNacimiento}">
+
+            <label>Sección</label>
+            <input type="text" name="seccion" th:value="${estudiante.seccion}">
+
+            <label>Domicilio físico</label>
+            <input type="text" name="domicilioFisico" th:value="${estudiante.domicilioFisico}">
+
+            <label>Condición</label>
+            <select name="condicion">
+                <option value="regular" th:selected="${estudiante.condicion == 'regular'}">Regular</option>
+                <option value="condicionado" th:selected="${estudiante.condicion == 'condicionado'}">Condicionado</option>
+                <option value="repitente" th:selected="${estudiante.condicion == 'repitente'}">Repitente</option>
+            </select>
+
+            <label>Nacionalidad</label>
+            <input type="text" name="nacionalidad" th:value="${estudiante.nacionalidad}">
+
+            <label>Género</label>
+            <select name="genero">
+                <option value="femenino" th:selected="${estudiante.genero == 'femenino'}">Femenino</option>
+                <option value="masculino" th:selected="${estudiante.genero == 'masculino'}">Masculino</option>
+                <option value="otro" th:selected="${estudiante.genero == 'otro'}">Otro</option>
+            </select>
+
+            <label>Correo electrónico</label>
+            <input type="email" name="correoElectronico" th:value="${estudiante.correoElectronico}">
+
+            <label style="display:flex; align-items:center; gap:8px; font-weight:400;">
+                <input type="checkbox" name="becado" value="true" th:checked="${estudiante.becado}" style="width:auto; margin:0;"> Es becado
+            </label>
+
+            <label>Código de carnet</label>
+            <input type="text" name="codigoCarnet" th:value="${estudiante.codigoCarnet}">
+
+            <button type="submit" class="btn" style="margin-top:26px;">Guardar cambios</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

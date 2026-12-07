@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Iniciar sesión - Colegio Rodrigo Hernández Vargas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body style="display:flex; align-items:center; justify-content:center; min-height:100vh;">
+<div class="container narrow" style="margin:0;">
+    <div style="text-align:center; margin-bottom:24px;">
+        <div class="seal" style="width:56px;height:56px;font-size:17px;margin:0 auto 12px auto;">CRHV</div>
+        <span class="eyebrow" style="justify-content:center;">Acceso institucional</span>
+        <h1>Iniciar sesión</h1>
+        <p class="subtitle">Colegio Rodrigo Hernández Vargas</p>
+    </div>
+    <div class="card">
+        <p th:if="${param.error}" style="color:#A94430; font-weight:600; font-size:13.5px; margin-top:0;">
+            Usuario o contraseña incorrectos.
+        </p>
+        <p th:if="${param.logout}" style="color:#2F6B4F; font-weight:600; font-size:13.5px; margin-top:0;">
+            Sesión cerrada correctamente.
+        </p>
+        <form th:action="@{/login}" method="post">
+            <label>Usuario</label>
+            <input type="text" name="username" required autofocus>
+            <label>Contraseña</label>
+            <input type="password" name="password" required>
+            <button type="submit" class="btn" style="margin-top:24px; width:100%; justify-content:center;">Ingresar</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>
